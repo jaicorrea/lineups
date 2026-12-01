@@ -18,14 +18,25 @@
 \newcommand{\tbl}[1]{\input{../tables/#1}}
 
 \title{Do Hitters Have Complementary Skill Sets That Enhance Each Other's Output?}
-\author{Jai Correa}
+\author{
+Prof.\ Joe Kuehn\\
+Economics\\
+California Polytechnic State University\\
+\texttt{jskuehn@calpoly.edu}
+\and
+Jai Correa\\
+Economics\\
+California Polytechnic State University\\
+\texttt{jaicorrea97@gmail.com}
+}
+\date{December 1, 2026}
 
 \begin{document}
 \doublespacing
 \maketitle
 
 \begin{abstract}
-This paper uses hitter trait statistics to determine whether or not complementarities exist between pairs of hitters for the 2025 and 2026 seasons that boost run expectancy. This is done by establishing a two-way fixed effects model on the player and season, using standardized traits. To establish complementarities, we develop 12 hypotheses for both focal and conditional run expectancy across 2025 and 2026, the out-of-sample season. The findings from 2025 were unable to be replicated in 2026. However, we gained insight into focal delta run expectancy mechanically absorbing much of the plate-appearance production and used Barrel/PA as a proxy. Furthermore, we find that even in the case of the most reliable traits, the coefficients are sporadic since only a few pairs drive a large number of the plate appearances used in the dataset, resulting in a future study likely needing a larger sample size to gain more well-defined pairings.
+This paper uses hitter trait statistics to determine whether or not complementarities exist between pairs of the focal hitter and the conditional hitter who hit in front of him for the 2025 and 2026 seasons that boost run expectancy. This is done by establishing a fixed effects model on the player, using standardized traits. To establish complementarities, we develop 12 hypotheses for both focal and conditional run expectancy across 2025 and 2026, the out-of-sample season. The findings from 2025 were unable to be replicated in 2026. However, we gained insight into focal delta run expectancy mechanically absorbing much of the plate-appearance production and used Barrel/PA as a proxy. We find that even in the case of the most reliable traits, the estimates are noisy. Most pairs also share few plate appearances together, so the regressions are influenced by regular pairs. Furthermore, we find no evidence of lineup complementarities and will likely need more seasons of data to detect them.
 \end{abstract}
 \newpage
 \section{Introduction}
@@ -44,7 +55,7 @@ Using this framework, we first construct hypotheses based on the compatibility o
 
 \section{Data}
 
-The data collected is from Statcast, Major League Baseball's publicly available data. The first set of analyses is done on the 2025 season before using 2026 as robustness checks. We also only include players that have seen at least 50 plate appearances during each season so we establish a solid baseline for each player. We also use only regular-season data, excluding Spring Training and the Postseason. Furthermore, plate appearances that end an inning in the middle of the at-bat -- which include a caught stealing with two outs already in the inning or a wild pitch that scores the winning run -- have been removed from the dataset so that there are no self-joined pairs. We ensure this because if a caught stealing ends the inning, the hitter gets to hit again to lead off the next inning.
+The data collected is from Statcast, Major League Baseball's publicly available data.\footnote{All of the data-collection, data-construction, and analysis scripts used in this paper were written with Claude (LLM).} The first set of analyses... The first set of analyses is done on the 2025 season before using 2026 as robustness checks. We also only include players that have seen at least 50 plate appearances during each season so we establish a solid baseline for each player. We also use only regular-season data, excluding Spring Training and the Postseason. Furthermore, plate appearances that end an inning in the middle of the at-bat -- which include a caught stealing with two outs already in the inning or a wild pitch that scores the winning run -- have been removed from the dataset so that there are no self-joined pairs. We ensure this because if a caught stealing ends the inning, the hitter gets to hit again to lead off the next inning.
 
 The data formed is a mixture of pitch-level and plate-appearance (PA) level statistics. PA-level includes traditionally known statistics such as batting average, on-base percentage, and slugging percentage. In this study, there are also two PA-level statistics, the first being Barrels/PA. Barrels are MLB's designation for a well-hit batted ball, based on an exit velocity of at least 98 MPH and a launch angle off the bat between 26 and 30 degrees. For each additional one MPH off the bat, the range grows one degree in either direction until 116 MPH is reached (results in a launch angle between eight and 50 degrees). A Barrel often results in a minimum batting average of .500 and a minimum slugging percentage of 1.500 (\cite{mlb_barrel}). For our discussions, a Barrel results in damage so it's a good trait in evaluating a hitter's power without the luck-induced results. Included in the data is also a cartesian location of these barrels to help identify a 'nitro zone' of that particular hitter, which will be identified in the following section. The second is Sweet Spot\%. This is MLB's designation of the optimal launch angle for batted balls, falling between eight and 32 degrees (\cite{mlb_sweetspot}). This excludes exit velocity, as soft line drives still end up as hits a large number of the time.
 
@@ -67,7 +78,7 @@ After cleaning our data as told above, we achieve the following distribution of 
 
 \tbl{pair_pa_distribution}
 
-In each season, over a third of pairings had fewer than 30 plate appearances together, and half had fewer than 50. To keep the larger sample size at play, we include these pairings at play knowing that the regression will likely have a greater weight on the greater PA pairings anyway.
+In each season, over a third of the PAs are pairings that had fewer than 30 plate appearances together, and half of the PAs had pairings with fewer than 50. To keep the larger sample size at play, we include these pairings at play knowing that the regression will likely have a greater weight on the greater PA pairings anyway.
 
 However, our pairing setup has a limitation: the leadoff hitter is not a focal hitter, so his plate appearance is dropped. Furthermore, a player who ends the game is a focal hitter, so there is no offsetting measure. We can overlook this since we are only losing one plate appearance, and a team averages 38 plate appearances (around 3\%).
 
@@ -79,19 +90,23 @@ The concept of the Nitro Zone is developed by the author, where the barrels of a
 
 The delta of the run expectancy is our dependent variable of choice. It is an average of runs scored for each of the 24 base-out states (RE24) -- eight possible combinations of baserunners for each out. Statcast defines the variable as a change in run expectancy per pitch, which is another wrinkle in the matter. This means that we will sum the run values over each PA, to include the changes to the result with respect to the count. For example, a two-strike home run hit would net a larger run expectancy jump than one hit on a 3-0 count.
 
+In this paper, we use two different delta run expectancy variables, one for the conditional hitter and the other for the focal hitter. They are both calculated by using the delta run expectancy column to sum all of the values across each pitch in the PA and averaged across either that player in the particular pairing or the season overall.
+
 For reference throughout the remainder of this paper, the mean delta run expectancy per full-PA is 0.008 in 2025 (0.009 in 2026), so we should expect small coefficients in each of our regressions.
 
 \section{Methodology}
 
 \subsection{Model}
 
-Using the delta of run expectancy as our dependent variable (of either the conditional or focal hitter), we seek to find which particular traits of both hitters in the pair by running a two-way fixed effects model. Given the nature of our data, the regression is only identified on the defined pairings with hitters seeing at least 50 plate appearances in 2025 (and in 2026). Furthermore, the coefficients are only causal if there aren't unobservables also affecting performance.
+Using the delta of run expectancy as our dependent variable (of either the conditional or focal hitter), we seek to find which particular traits of both hitters in the pair by running a fixed effects model. Given the nature of our data, the regression is only identified on the defined pairings with hitters seeing at least 50 plate appearances in 2025 (and in 2026).
 
-$$y_{fcs} = \beta_1 \, X^{cond}_{c} + \beta_2 \, X^{focal}_{f} + \beta_3 \left( X^{cond}_{c} \times X^{focal}_{f} \right) + \alpha_f + \gamma_c + \delta_s + \varepsilon_{fcs}$$
+A further concern is selection. Managers choose hitters within the lineup, and for matchups, based on game situation and who the opposing pitcher is, so hitter pairings are not randomly assigned. The hitter fixed effects $\alpha_f, \gamma_c$ absorb the differences in hitter quality, but they do not absorb pair-specific nor game-specific quality. For example, if a manager were to place two hitters against a certain pitcher, then the interaction coefficient $\beta_3$ might measure the selection rather than a complementarity between the hitters' traits. The mechanism we also have here is pitcher behavior, as a different hitter on deck may change what pitches are thrown to the hitter currently at the plate. An interaction coefficient therefore includes not only the complementarity of two hitters' traits but also of (i) manager's selection and (ii) pitcher behavior, and our design does not separate the effects.
+
+$$y_{fcs} = \beta_1 \, X^{cond}_{c} + \beta_2 \, X^{focal}_{f} + \beta_3 \left( X^{cond}_{c} \times X^{focal}_{f} \right) + \alpha_f + \gamma_c + \varepsilon_{fcs}$$
 
 Our independent variables $X^{cond}_{c}$ and $X^{focal}_{f}$ are standardized before being implemented into the regression for ease of interpretation. We want to say that a high first-trait hitter and a high second-trait hitter affect run expectancy, rather than being bogged down by minute percentages that we were originally presented with.
 
-$\beta_3$ represents our complementarity coefficient between the two hitter's traits.  $\alpha_f$ and $\gamma_c$ represent the fixed effects for the hitter, while $\delta_s$ is the fixed effect for the season.
+$\beta_3$ represents our complementarity coefficient between the two hitter's traits.  $\alpha_f$ and $\gamma_c$ represent the fixed effects for each hitter.
 
 Standard errors are clustered on both the conditional hitter and the focal hitter. We do this since each focal hitter has many different conditional ones, and vice-versa, so there are overlapping hitters across the many pairs. To therefore combat the potential correlated errors from pairs sharing hitters, we cluster on both players.
 
@@ -117,19 +132,19 @@ Nitro Dist in (7) is used to discern the gap between hitters' strengths within t
 
 \subsection{First Series Of Regressions}
 
-Table 5 shows the first series of regressions running on the focal hitter's delta run expectancy for 2025. In it, regressions (9) and (12) return statistically significant, except both interactions have signs opposite to our prediction. In addition to our prediction for (9), the two negative connotations for our hitters' traits also suggest how pitchers might adjust from one hitter to the next. You would think that, in the focal direction, a pitcher who has already faced a similar swinging hitter would adjust to get the focal hitter out, which makes the positive coefficient all the more surprising. (12) is an extension of (1), as a high-Pitch/PA hitter is more likely to walk, ahead of a high-Swing Path Tilt hitter who is prone to hitting for extra bases to drive him in. In the focal direction, it means that a hitter with a high-Swing Path Tilt was less successful when he was likely hitting with a runner on base. In both cases, the magnitude of each was roughly a third of the mean delta run expectancy.
+Table 7 shows the first series of regressions running on the focal hitter's delta run expectancy for 2025. In it, regressions (9) and (12) return statistically significant, except both interactions have signs opposite to our prediction. In addition to our prediction for (9), the two negative connotations for our hitters' traits also suggest how pitchers might adjust from one hitter to the next. You would think that, in the focal direction, a pitcher who has already faced a similar swinging hitter would adjust to get the focal hitter out, which makes the positive coefficient all the more surprising. (12) is an extension of (1), as a high-Pitch/PA hitter is more likely to walk, ahead of a high-Swing Path Tilt hitter who is prone to hitting for extra bases to drive him in. In the focal direction, it means that a hitter with a high-Swing Path Tilt was less successful when he was likely hitting with a runner on base. In both cases, the magnitude of each was roughly a third of the mean delta run expectancy.
 
-Table 6 features the same regressions for 2025, except on the conditional run expectancy. Of the three statistically significant interactions, only (2) obtained the same sign as the one we predicted. The only possible explanation for (6) is that, given a low-whiff hitter behind him, a conditional hitter who also has a low Swing Path Tilt boosts his own run expectancy. It is certainly plausible, as both traits are viable proxies for high-contact hitters, which would boost run expectancy. Though, given the less imposing threat of a low-whiff hitter, a high-Swing Path Tilt conditional hitter should also benefit from being pitched around more carefully and thus increase his own run expectancy. (12) again brings us back to our Swing Path Tilt discussion of (6). As expected, because a high-Swing Path Tilt focal hitter is more reflective of a power hitter, a conditional low-Pitch/PA hitter seems to have his run expectancy boosted. A low-Pitch/PA hitter is expected to swing early and often, so if the pitcher is more concerned with the hitter on deck, those early-count pitches could be very hittable, resulting in positive run expectancy. By contrast, for the low-Swing Path Tilt focal hitter, our results show that a high-Pitch/PA conditional hitter's run expectancy is boosted. This makes sense working in the focal run expectancy direction, but in the opposite direction makes less intuitive sense. A more contact-oriented focal swing would seemingly not offer the same protection from the pitcher to the conditional as a loftier swing would. We'll table the discussion of (6) and (12) for now and leave it for our validation check on 2026.
+Table 8 features the same regressions for 2025, except on the conditional run expectancy. Of the three statistically significant interactions, only (2) obtained the same sign as the one we predicted. The only possible explanation for (6) is that, given a low-whiff hitter behind him, a conditional hitter who also has a low Swing Path Tilt boosts his own run expectancy. It is certainly plausible, as both traits are viable proxies for high-contact hitters, which would boost run expectancy. Though, given the less imposing threat of a low-whiff hitter, a high-Swing Path Tilt conditional hitter should also benefit from being pitched around more carefully and thus increase his own run expectancy. (12) again brings us back to our Swing Path Tilt discussion of (6). As expected, because a high-Swing Path Tilt focal hitter is more reflective of a power hitter, a conditional low-Pitch/PA hitter seems to have his run expectancy boosted. A low-Pitch/PA hitter is expected to swing early and often, so if the pitcher is more concerned with the hitter on deck, those early-count pitches could be very hittable, resulting in positive run expectancy. By contrast, for the low-Swing Path Tilt focal hitter, our results show that a high-Pitch/PA conditional hitter's run expectancy is boosted. This makes sense working in the focal run expectancy direction, but in the opposite direction makes less intuitive sense. A more contact-oriented focal swing would seemingly not offer the same protection from the pitcher to the conditional as a loftier swing would. We'll table the discussion of (6) and (12) for now and leave it for our validation check on 2026.
 
 \subsection{Robustness Check}
 
-To verify the findings we had from the 2025 season, we use 2026. As shown in Table 7, the results of (9) and (12) could not be replicated. Given that sample sizes are roughly the same each season, the results of (9) and (12) appear to be a 2025 anomaly, making our focal hitter's run expectancy findings seem inconclusive.
+To verify the findings we had from the 2025 season, we use 2026. As shown in Table 9, the results of (9) and (12) could not be replicated. Given that sample sizes are roughly the same each season, the results of (9) and (12) appear to be a 2025 anomaly, making our focal hitter's run expectancy findings seem inconclusive.
 
-Table 8 tells us that we can't replicate the findings of regressions (2), (6), and (12) in 2025, while also gaining new results in (3) and (5). Both of 2026's discoveries flipped signs from 2025. Similarly to our last robustness check, our second round of regressions regarding the conditional hitter's run expectancy are also likely inconclusive.
+Table 10 tells us that we can't replicate the findings of regressions (2), (6), and (12) in 2025, while also gaining new results in (3) and (5). Both of 2026's discoveries flipped signs from 2025. Similarly to our last robustness check, our second round of regressions regarding the conditional hitter's run expectancy are also likely inconclusive.
 
 \subsection{A Potential Proxy For Testing The Focal Hitter}
 
-Returning to Table 5, a clear story emerges. See our first regression: a conditional hitter's OBP with a focal hitter's SLG. That should undoubtedly result in positive run expectancy, except that its interaction term is actually negative and not statistically significant. This takes us back to the construction of our dependent variable, which is the second hitter's run expectancy minus the previous hitter's. The difference, which happens predominantly at the plate-appearance level, therefore takes each hitter's results and finds the net run expectancy between the two. Ergo, focal delta run expectancy seems to mechanically absorb production results, which is why (9) and (12) were among the hits for the 2025 season since they don't include them.
+Returning to Table 7, a clear story emerges. See our first regression: a conditional hitter's OBP with a focal hitter's SLG. That should undoubtedly result in positive run expectancy, except that its interaction term is actually negative and not statistically significant. This takes us back to the construction of our dependent variable, which is the second hitter's run expectancy minus the previous hitter's. The difference, which happens predominantly at the plate-appearance level, therefore takes each hitter's results and finds the net run expectancy between the two. Ergo, focal delta run expectancy seems to mechanically absorb production results, which is why (9) and (12) were among the hits for the 2025 season since they don't include them.
 
 To find a proxy for our run expectancy variable, we can look at two variables: our aforementioned Barrel/PA and weighted on-base average (wOBA). wOBA is calculated using a series of linear weights for plate-appearance outcomes (e.g., single, double, walk, etc.) to then produce a number between 0 and 1, therefore reading similarly to how you would read on-base percentage. To identify a better proxy for focal run expectancy, we present the two OLS regressions below.
 
@@ -137,9 +152,9 @@ To find a proxy for our run expectancy variable, we can look at two variables: o
 
 wOBA clearly explains more of our run expectancy variable than Barrel/PA does; however, there are reservations. wOBA's linear weights for each type of event are calculated by averaging the expected runs scored across each of the 24 base-out states (\cite{tango2007book}). This means that the only difference between the delta run expectancy and wOBA is that the former relies specifically on the game state, while wOBA is an average across states. Therefore, we'd likely see the same results as the first series of regressions. We would then seem to be better off using Barrel/PA, even though it is an imperfect measure, because it's not mechanically tied to run expectancy.
 
-Now using focal Barrel/PA as our dependent variable, we see the results in Table 9. There were three statistically significant results this time around, each of which obtain the same sign we predicted they'd have. (3) and (4) fit the narrative of good hitters hitting in front of power hitters boosts the latter's Barrel/PA. Similarly, a low-chase\% conditional hitter helps a high-swing\% focal hitter boosts his Barrel/PA as well. Both are instances of gains made when hitting with a runner likely on base.
+Now using focal Barrel/PA as our dependent variable, we see the results in Table 11. There were three statistically significant results this time around, each of which obtain the same sign we predicted they'd have. (3) and (4) fit the narrative of good hitters hitting in front of power hitters boosts the latter's Barrel/PA. Similarly, a low-chase\% conditional hitter is associated with a higher Barrel/PA for a high-swing\% focal hitter. Both are instances of gains made when hitting with a runner likely on base.
 
-In Table 10, we again cannot replicate the 2025 findings, as shown in (3), (4), and (11). In both (3) and (4), the sign flipped from positive to negative in 2026, contrary to expectations, while (11) remained negative. However, we found a new result in (8) for 2026, reflecting the expected negative sign. This would be worth investigating across other seasons as validation.
+In Table 12, we again cannot replicate the 2025 findings, as shown in (3), (4), and (11). In both (3) and (4), the sign flipped from positive to negative in 2026, contrary to expectations, while (11) remained negative. However, we found a new result in (8) for 2026, reflecting the expected negative sign. This would be worth investigating across other seasons as validation.
 
 \section{ Discussion and Limitations}
 
@@ -151,7 +166,7 @@ Another limitation is the noisiness of the traits that we have:
 
 \tbl{trait_reliability}
 
-Using the Spearman-Brown correction, we find that the reliability of bat-tracking and pitch-level metrics is quite stable even at lower sample sizes. However, batted-ball metrics and plate-appearance-level statistics are less reliable and require a larger sample size. This helps explain results like the drastic (+0.0008 in 2025 to -0.0016 in 2026) sign change in (4) from Tables 5 to 7, as LD\% is the least reliable trait we used in this study.
+Using the Spearman-Brown correction, we find that the reliability of bat-tracking and pitch-level metrics is quite stable even at lower sample sizes. However, batted-ball metrics and plate-appearance-level statistics are less reliable and require a larger sample size. This helps explain results like the drastic (+0.0008 in 2025 to -0.0016 in 2026) sign change in (4) from Tables 7 to 9, as LD\% is the least reliable trait we used in this study.
 
 \section{Conclusion}
 
